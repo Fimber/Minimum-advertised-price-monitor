@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+violations.json
+violations.jsonl
+violations.db
+health_log.jsonl
+jobs.db
+*.log
