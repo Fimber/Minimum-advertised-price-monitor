@@ -1,43 +1,43 @@
-"""Retailer URLs, MAP values, and selectors - single source of truth."""
+"""config.py -- single source of truth for products, retailers, and runtime settings."""
 
 PRODUCTS = [
     {
-        "name": "Ubuntu Edge",
-        "map_price": 499.99,
+        "name": "Box of Chocolate Candy",
+        "map_price": 12.99,   # matches .product-price-full on the detail page
         "retailers": [
             {
-                "name": "WebScraper Test",
-                "url": "https://webscraper.io/test-sites/e-commerce/allinone/product/6",
-                "price_selector": "span[itemprop='price']",
+                "name": "WebScrapingDev",
+                "url": "https://web-scraping.dev/product/1",
+                "price_selector": ".price > span",
             },
         ],
     },
     {
-        "name": "Asus ROG Strix GL702ZC-GC154T",
-        "map_price": 1769.00,
+        "name": "Hiking Boots for Outdoor Adventures",
+        "map_price": 89.99,
         "retailers": [
             {
-                "name": "WebScraper Test",
-                "url": "https://webscraper.io/test-sites/e-commerce/allinone/product/57",
-                "price_selector": "span[itemprop='price']",
+                "name": "WebScrapingDev",
+                "url": "https://web-scraping.dev/product/7",
+                "price_selector": ".price > span",
             },
         ],
     },
     {
-        "name": "Lenovo ThinkPad L460",
-        "map_price": 1096.02,
+        "name": "Running Shoes for Men",
+        "map_price": 49.99,
         "retailers": [
             {
-                "name": "WebScraper Test",
-                "url": "https://webscraper.io/test-sites/e-commerce/allinone/product/94",
-                "price_selector": "span[itemprop='price']",
+                "name": "WebScrapingDev",
+                "url": "https://web-scraping.dev/product/21",
+                "price_selector": ".price > span",
             },
         ],
     },
 ]
 
-REQUEST_DELAY = 1.5  # Seconds between requests
-MAX_CONCURRENT = 5  # Simultaneous connections
+REQUEST_DELAY = 1.5
+MAX_CONCURRENT = 5
 ALERT_EMAIL = "compliance@yourbrand.com"
 SLACK_WEBHOOK_URL = "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
 

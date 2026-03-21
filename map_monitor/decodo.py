@@ -1,4 +1,4 @@
-"""Drop-in replacement for scraper.py using Decodo's Web Scraping API."""
+"""decodo_scraper.py -- drop-in replacement for scraper.py using Decodo's Web Scraping API."""
 
 import asyncio
 import base64
@@ -9,31 +9,12 @@ import httpx
 from .config import PRODUCTS
 from .scraper import parse_price
 
-DECODO_USERNAME = os.environ.get("DECODO_USERNAME", "")
-DECODO_PASSWORD = os.environ.get("DECODO_PASSWORD", "")
-DECODO_API_KEY = os.environ.get(
-    "DECODO_API_KEY",
-    "VTAwMDAzNjcyNTY6UFdfMTA2NWE2ZDVjMGU3YjU0MDcxYzVkNzU5MTlmODA3Yzhj",
-)
+DECODO_USERNAME = os.environ.get("DECODO_USERNAME", "YOUR_USERNAME")
+DECODO_PASSWORD = os.environ.get("DECODO_PASSWORD", "YOUR_PASSWORD")
 DECODO_ENDPOINT = "https://scraper-api.decodo.com/v2/scrape"
 
-# Basic auth token: Base64-encoded "username:password" or pre-encoded API key
-_auth_token = None
-
-
-def _get_auth_token() -> str | None:
-    global _auth_token
-    if _auth_token:
-        return _auth_token
-    if DECODO_USERNAME and DECODO_PASSWORD:
-        _auth_token = base64.b64encode(
-            f"{DECODO_USERNAME}:{DECODO_PASSWORD}".encode()
-        ).decode()
-        return _auth_token
-    if DECODO_API_KEY:
-        _auth_token = DECODO_API_KEY  # Pre-encoded Basic token
-        return _auth_token
-    return None
+# Basic auth token: Base64-encoded "username:password"
+_auth_token = base64.b64encode(f"{DECODO_USERNAME}:{DECODO_PASSWORD}".encode()).decode()
 
 
 async def fetch_price_decodo(
@@ -45,20 +26,16 @@ async def fetch_price_decodo(
     payload = {
         "target": "universal",
         "url": retailer["url"],
-        "headless": "html",
+        "headless": "html",      # Enable JS rendering (Advanced plan required)
         "geo_location": "us",
     }
 
     try:
-        token = _get_auth_token()
-        if not token:
-            raise ValueError("Set DECODO_USERNAME/DECODO_PASSWORD or DECODO_API_KEY")
-
         response = await client.post(
             DECODO_ENDPOINT,
             json=payload,
             headers={
-                "Authorization": f"Basic {token}",
+                "Authorization": f"Basic {_auth_token}",
                 "Content-Type": "application/json",
             },
             timeout=30,
@@ -105,7 +82,7 @@ async def scrape_all_products_decodo() -> list[dict]:
 
 if __name__ == "__main__":
     async def main():
-        if not _get_auth_token():
+        if DECODO_USERNAME == "YOUR_USERNAME":
             print("Set DECODO_USERNAME and DECODO_PASSWORD env vars before running.")
             return
         print("Testing Decodo scraper...")

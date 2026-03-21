@@ -1,23 +1,19 @@
-"""Retry wrapper and run health logging."""
+"""utils.py -- retry wrapper and run health logging."""
 
 import asyncio
 import json
 from datetime import datetime, timezone
-from pathlib import Path
-from typing import Callable, Coroutine, TypeVar
+from typing import Callable
 
 import aiofiles
 import httpx
 
-T = TypeVar("T")
-HEALTH_LOG = Path(__file__).parent.parent / "health_log.jsonl"
-
 
 async def with_retry(
-    func: Callable[[], Coroutine[None, None, T]],
+    func: Callable,
     max_retries: int = 3,
     base_delay: float = 2.0,
-) -> T:
+):
     """Retry an async function with exponential backoff on transient HTTP errors."""
     for attempt in range(max_retries):
         try:
@@ -25,10 +21,9 @@ async def with_retry(
         except (httpx.TimeoutException, httpx.HTTPStatusError) as e:
             if attempt == max_retries - 1:
                 raise
-            delay = base_delay * (2**attempt)
+            delay = base_delay * (2 ** attempt)
             print(f"Attempt {attempt + 1} failed: {e}. Retrying in {delay}s...")
             await asyncio.sleep(delay)
-    raise RuntimeError("Unreachable")
 
 
 async def log_run_health(
@@ -43,7 +38,7 @@ async def log_run_health(
         "violations_found": violations_found,
         "errors": errors,
     }
-    async with aiofiles.open(HEALTH_LOG, "a") as f:
+    async with aiofiles.open("health_log.jsonl", "a") as f:
         await f.write(json.dumps(health) + "\n")
 
 

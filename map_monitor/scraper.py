@@ -1,4 +1,4 @@
-"""Scraping static pages with httpx and parsel."""
+"""scraper.py -- MAP price collection from server-rendered product pages."""
 
 import asyncio
 import re
@@ -28,8 +28,8 @@ def parse_price(response_text: str, selector: str) -> Optional[float]:
     if not raw:
         return None
 
-    # Match comma-thousands numbers as single tokens; take last match
-    # (sale/current prices appear after original prices in retailer markup)
+    # Match comma-thousands numbers as single tokens; take last match.
+    # "Was $12.99 Now $9.99" correctly returns 9.99 rather than 12.99.
     matches = re.findall(r"\d[\d,]*(?:\.\d+)?", raw.strip())
     if not matches:
         return None
@@ -46,11 +46,22 @@ async def fetch_price(
     product_name: str,
     delay: float = REQUEST_DELAY,
 ) -> dict:
-    """Fetch a single retailer page and extract the advertised price."""
+    """
+    Fetch a single retailer page and extract the advertised price.
+
+    Targets web-scraping.dev/product/{id} for the demo, which serves prices
+    in static HTML at .price > span. In production: point url at your
+    retailer's product page and update price_selector accordingly.
+    """
     await asyncio.sleep(delay)
 
     try:
-        response = await client.get(retailer["url"], headers=HEADERS, timeout=15)
+        response = await client.get(
+            retailer["url"],
+            headers=HEADERS,
+            timeout=15,
+            follow_redirects=True,
+        )
         response.raise_for_status()
         price = parse_price(response.text, retailer["price_selector"])
 
@@ -106,7 +117,7 @@ async def scrape_all_products() -> list[dict]:
 
 if __name__ == "__main__":
     async def main():
-        print("Testing static scraper...")
+        print("Testing static scraper against web-scraping.dev...\n")
         results = await scrape_all_products()
         for r in results:
             status = f"${r['price']:.2f}" if r["price"] else f"ERROR: {r.get('error', 'None')}"

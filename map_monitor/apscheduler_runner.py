@@ -13,12 +13,21 @@ jobstores = {
 
 scheduler = AsyncIOScheduler(jobstores=jobstores)
 
-# MAP monitoring: check every hour
+# High-value products: check hourly
 scheduler.add_job(
     run_monitoring_cycle,
     "interval",
     hours=1,
-    id="map_monitor",
+    id="high_value_check",
+    replace_existing=True,
+)
+
+# Long-tail products: check daily
+scheduler.add_job(
+    run_monitoring_cycle,
+    "interval",
+    hours=24,
+    id="long_tail_check",
     replace_existing=True,
 )
 

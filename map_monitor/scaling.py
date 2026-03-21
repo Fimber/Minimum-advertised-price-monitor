@@ -29,7 +29,7 @@ async def scrape_in_batches(
     """Process large catalogues in sequential batches to control memory usage."""
     all_results = []
     for i in range(0, len(products), batch_size):
-        batch = products[i : i + batch_size]
+        batch = products[i:i + batch_size]
         batch_results = await scrape_catalogue(batch)
         all_results.extend(batch_results)
         print(f"Completed batch {i // batch_size + 1}: {len(all_results)} products processed.")

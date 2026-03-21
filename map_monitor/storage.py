@@ -1,4 +1,4 @@
-"""Persist violations to JSON Lines (dev) or SQLite (production)."""
+"""storage.py -- persist violations to JSON Lines (dev) or SQLite (production)."""
 
 import asyncio
 import json
@@ -8,8 +8,8 @@ from pathlib import Path
 
 import aiofiles
 
-VIOLATIONS_FILE = Path(__file__).parent.parent / "violations.jsonl"
-DB_PATH = Path(__file__).parent.parent / "violations.db"
+VIOLATIONS_FILE = Path("violations.jsonl")
+DB_PATH = "violations.db"
 
 
 # --- JSON Lines (lightweight, dev/small-scale) ---
@@ -27,58 +27,50 @@ async def load_active_violations() -> dict:
         return active
 
     async with aiofiles.open(VIOLATIONS_FILE, "r") as f:
-        lines = []
         async for line in f:
-            lines.append(line.strip())
-
-    for line in lines:
-        v = json.loads(line)
-        key = (v["product"], v["retailer"])
-        if v.get("resolved_at") is None:
-            active[key] = v
-        else:
-            active.pop(key, None)
+            v = json.loads(line.strip())
+            if v.get("resolved_at") is None:
+                key = (v["product"], v["retailer"])
+                active[key] = v
 
     return active
 
 
 # --- SQLite (production) ---
 
-def init_db(db_path: Path = DB_PATH) -> None:
+def init_db(db_path: str = DB_PATH) -> None:
     """Create the violations table if it doesn't exist."""
     conn = sqlite3.connect(db_path)
     conn.execute("""
         CREATE TABLE IF NOT EXISTS violations (
-            id              INTEGER PRIMARY KEY AUTOINCREMENT,
-            product         TEXT NOT NULL,
-            retailer        TEXT NOT NULL,
-            url             TEXT,
-            map_price       REAL NOT NULL,
+            id               INTEGER PRIMARY KEY AUTOINCREMENT,
+            product          TEXT NOT NULL,
+            retailer         TEXT NOT NULL,
+            map_price        REAL NOT NULL,
             advertised_price REAL NOT NULL,
-            deviation_pct   REAL NOT NULL,
-            severity        TEXT NOT NULL,
-            detected_at     TEXT NOT NULL,
-            resolved_at     TEXT
+            deviation_pct    REAL NOT NULL,
+            severity         TEXT NOT NULL,
+            detected_at      TEXT NOT NULL,
+            resolved_at      TEXT
         )
     """)
     conn.commit()
     conn.close()
 
 
-def save_violation_db(violation: dict, db_path: Path = DB_PATH) -> None:
+def save_violation_db(violation: dict, db_path: str = DB_PATH) -> None:
     """Write a violation record to SQLite."""
     conn = sqlite3.connect(db_path)
     conn.execute(
         """
         INSERT INTO violations
-            (product, retailer, url, map_price, advertised_price,
+            (product, retailer, map_price, advertised_price,
              deviation_pct, severity, detected_at, resolved_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             violation["product"],
             violation["retailer"],
-            violation.get("url"),
             violation["map_price"],
             violation["advertised_price"],
             violation["deviation_pct"],

@@ -46,7 +46,7 @@ python -m map_monitor.apscheduler_runner
 **Decodo API** (for JS-rendered sites):
 
 ```bash
-# Set DECODO_API_KEY or DECODO_USERNAME/DECODO_PASSWORD
+# Set DECODO_USERNAME and DECODO_PASSWORD
 python -m map_monitor.decodo
 ```
 

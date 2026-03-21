@@ -6,6 +6,7 @@ __pycache__/
 violations.json
 violations.jsonl
 violations.db
+map_violations.csv
 health_log.jsonl
 jobs.db
 *.log

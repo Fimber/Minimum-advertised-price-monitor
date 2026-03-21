@@ -20,7 +20,7 @@ def send_email_alert(violation: dict) -> None:
     """Send a structured email alert for a MAP violation."""
     subject = (
         f"[MAP VIOLATION] {violation['product']} "
-        f"at {violation['retailer']} -- {violation['deviation_pct']}% below MAP"
+        f"at {violation['retailer']}: {violation['deviation_pct']}% below MAP"
     )
     body = (
         f"Product: {violation['product']}\n"
